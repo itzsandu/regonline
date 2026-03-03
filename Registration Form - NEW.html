@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Registration Form</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --surface: #16161a;
+    --surface2: #1e1e24;
+    --border: #2a2a35;
+    --accent: #c8a96e;
+    --accent2: #e8c98e;
+    --text: #e8e6e0;
+    --muted: #7a7880;
+    --error: #e06c75;
+    --success: #98c379;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 16px;
+    background-image: radial-gradient(ellipse at 20% 20%, rgba(200,169,110,0.05) 0%, transparent 60%),
+                      radial-gradient(ellipse at 80% 80%, rgba(100,80,180,0.04) 0%, transparent 60%);
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 580px;
+    padding: 48px 44px;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(200,169,110,0.06);
+  }
+  .logo-line {
+    width: 40px; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--text);
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-bottom: 36px;
+    font-weight: 300;
+  }
+  .steps {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 36px;
+    align-items: center;
+  }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    cursor: default;
+  }
+  .step-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+  .step.active .step-num {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #1a1200;
+    font-weight: 700;
+  }
+  .step.done .step-num {
+    background: var(--success);
+    border-color: var(--success);
+    color: #0d1a0d;
+  }
+  .step-label { font-size: 0.75rem; color: var(--muted); transition: color 0.3s; }
+  .step.active .step-label { color: var(--accent); font-weight: 500; }
+  .step.done .step-label { color: var(--success); }
+  .step-line { flex: 1; height: 1px; background: var(--border); max-width: 24px; }
+  .form-section { display: none; }
+  .form-section.visible { display: block; animation: fadeUp 0.4s ease; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .field { margin-bottom: 20px; }
+  label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 7px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="date"],
+  input[type="number"],
+  textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    padding: 12px 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(200,169,110,0.1);
+  }
+  input::placeholder { color: #3e3c45; }
+  .file-upload {
+    background: var(--surface2);
+    border: 1.5px dashed var(--border);
+    border-radius: 10px;
+    padding: 28px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    position: relative;
+  }
+  .file-upload:hover { border-color: var(--accent); background: rgba(200,169,110,0.04); }
+  .file-upload input[type="file"] {
+    position: absolute; inset: 0;
+    opacity: 0; cursor: pointer;
+    width: 100%; height: 100%;
+    border: none; background: none; padding: 0;
+  }
+  .file-upload .upload-icon { font-size: 2rem; margin-bottom: 8px; }
+  .file-upload .upload-text { font-size: 0.85rem; color: var(--muted); }
+  .file-upload .upload-hint { font-size: 0.75rem; color: #3e3c45; margin-top: 4px; }
+  .file-preview { margin-top: 10px; font-size: 0.82rem; color: var(--success); display: none; }
+  .upload-progress { margin-top: 12px; display: none; }
+  .progress-bar { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px;
+    width: 0%;
+    transition: width 0.2s ease;
+  }
+  .progress-label { font-size: 0.75rem; color: var(--muted); margin-top: 5px; }
+  .verify-row { display: flex; gap: 10px; }
+  .verify-row input { flex: 1; }
+  .btn-send {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    border-radius: 10px;
+    padding: 0 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .btn-send:hover { border-color: var(--accent); background: rgba(200,169,110,0.08); }
+  .btn-send:disabled { opacity: 0.4; cursor: not-allowed; }
+  .verify-status { font-size: 0.8rem; margin-top: 7px; height: 16px; }
+  .verify-status.ok { color: var(--success); }
+  .verify-status.err { color: var(--error); }
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 10px;
+    color: #1a1200;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 14px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: opacity 0.2s, transform 0.15s;
+    letter-spacing: 0.02em;
+  }
+  .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .btn-secondary {
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    padding: 12px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--muted); color: var(--text); }
+  .btn-row { display: flex; flex-direction: column; gap: 0; }
+  .err-msg { font-size: 0.78rem; color: var(--error); margin-top: 5px; display: none; }
+  input.invalid, textarea.invalid {
+    border-color: var(--error);
+    box-shadow: 0 0 0 3px rgba(224,108,117,0.1);
+  }
+  #success-screen {
+    display: none;
+    text-align: center;
+    padding: 20px 0;
+    animation: fadeUp 0.5s ease;
+  }
+  .success-icon {
+    width: 72px; height: 72px;
+    background: rgba(152,195,121,0.12);
+    border: 2px solid var(--success);
+    border-radius: 50%;
+    margin: 0 auto 24px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+  }
+  #success-screen h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin-bottom: 10px; }
+  #success-screen p { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+  .spinner {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid rgba(26,18,0,0.3);
+    border-top-color: #1a1200;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 22px;
+    font-size: 0.85rem;
+    color: var(--text);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    z-index: 999;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+  @media(max-width:520px) {
+    .card { padding: 32px 22px; }
+    h1 { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo-line"></div>
+  <h1>Registration</h1>
+  <p class="subtitle">Complete all steps to register your details</p>
+
+  <div class="steps">
+    <div class="step active" id="step-1"><div class="step-num">1</div><div class="step-label">Personal</div></div>
+    <div class="step-line"></div>
+    <div class="step" id="step-2"><div class="step-num">2</div><div class="step-label">Contact</div></div>
+    <div class="step-line"></div>
+    <div class="step" id="step-3"><div class="step-num">3</div><div class="step-label">Verify</div></div>
+    <div class="step-line"></div>
+    <div class="step" id="step-4"><div class="step-num">4</div><div class="step-label">Documents</div></div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="form-section visible" id="section-1">
+    <div class="field">
+      <label>Full Name</label>
+      <input type="text" id="full-name" placeholder="e.g. John Michael Smith"/>
+      <div class="err-msg" id="err-name">Please enter your full name</div>
+    </div>
+    <div class="field">
+      <label>Date of Birth</label>
+      <input type="date" id="dob"/>
+      <div class="err-msg" id="err-dob">Please enter your date of birth</div>
+    </div>
+    <div class="field">
+      <label>Home Address</label>
+      <textarea id="address" rows="3" placeholder="Street, City, State, ZIP / Postal Code, Country" style="resize:vertical"></textarea>
+      <div class="err-msg" id="err-address">Please enter your home address</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="goStep2()">Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="form-section" id="section-2">
+    <div class="field">
+      <label>Contact Number</label>
+      <input type="tel" id="phone" placeholder="+1 555 000 0000"/>
+      <div class="err-msg" id="err-phone">Please enter a valid phone number</div>
+    </div>
+    <div class="field">
+      <label>Email Address</label>
+      <input type="email" id="email" placeholder="you@example.com"/>
+      <div class="err-msg" id="err-email">Please enter a valid email address</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="goStep3()">Continue →</button>
+      <button class="btn-secondary" onclick="goBack(1)">← Back</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="form-section" id="section-3">
+    <div class="field">
+      <label>Verify Your Email</label>
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:14px;line-height:1.5;">We'll send a 6-digit code to <strong id="show-email" style="color:var(--accent)"></strong>. Enter the code below to verify.</p>
+      <div class="verify-row">
+        <input type="number" id="verify-code-input" placeholder="Enter 6-digit code"/>
+        <button class="btn-send" id="btn-send-code" onclick="sendVerificationCode()">Send Code</button>
+      </div>
+      <div class="verify-status" id="verify-status"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" id="btn-verify" onclick="checkCode()" disabled>Verify & Continue →</button>
+      <button class="btn-secondary" onclick="goBack(2)">← Back</button>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="form-section" id="section-4">
+    <div class="field">
+      <label>Birth Certificate (Photo/Scan)</label>
+      <div class="file-upload">
+        <div class="upload-icon">📄</div>
+        <div class="upload-text">Click to upload or drag & drop</div>
+        <div class="upload-hint">JPG, PNG, or PDF — Max 5MB</div>
+        <input type="file" id="cert-file" accept="image/*,.pdf" onchange="handleFileChange(event)"/>
+      </div>
+      <div class="file-preview" id="file-preview">✓ File selected: <span id="file-name"></span></div>
+      <div class="upload-progress" id="upload-progress">
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="progress-label" id="progress-label">Uploading…</div>
+      </div>
+      <div class="err-msg" id="err-file">Please upload your birth certificate</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" id="btn-submit" onclick="submitForm()">Submit Registration</button>
+      <button class="btn-secondary" onclick="goBack(3)">← Back</button>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div id="success-screen">
+    <div class="success-icon">✓</div>
+    <h2>Registration Complete</h2>
+    <p>Your details have been submitted successfully.<br/>We'll be in touch shortly.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────────────────
+// ⚙️  ALL CREDENTIALS — FINAL ✅
+// ─────────────────────────────────────────────────────
+
+const EMAILJS_PUBLIC_KEY   = "oLRUKDzYqsxkHWKyV";
+const EMAILJS_SERVICE_ID   = "service_m5z4uwl";       // ✅ fixed (removed extra 's')
+const EMAILJS_TEMPLATE_ID  = "template_cuocdad";
+
+const GOOGLE_SHEET_URL     = "https://script.google.com/macros/s/AKfycbzA8BV4oOW1F_OlPoAfsSG9c83MTZrCccJ_qwQ1Nnud1E83p94BkHiMykGt124J2sYp4g/exec";
+
+const CLOUDINARY_CLOUD_NAME    = "diqvqm6iz";
+const CLOUDINARY_UPLOAD_PRESET = "ml_default";
+
+// ─────────────────────────────────────────────────────
+
+emailjs.init(EMAILJS_PUBLIC_KEY);
+let generatedCode = "";
+
+// ── Navigation ───────────────────────────────────────
+
+function showSection(n) {
+  document.querySelectorAll('.form-section').forEach(s => s.classList.remove('visible'));
+  document.getElementById('section-' + n).classList.add('visible');
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById('step-' + i);
+    el.classList.remove('active', 'done');
+    if (i < n) el.classList.add('done');
+    else if (i === n) el.classList.add('active');
+  }
+}
+function goBack(n) { showSection(n); }
+
+// ── Validation helpers ────────────────────────────────
+
+function setErr(id, show) {
+  const el = document.getElementById('err-' + id);
+  if (el) el.style.display = show ? 'block' : 'none';
+}
+function markInvalid(id, bad) {
+  const el = document.getElementById(id);
+  if (el) bad ? el.classList.add('invalid') : el.classList.remove('invalid');
+}
+
+// ── Step 1 ────────────────────────────────────────────
+
+function goStep2() {
+  const name    = document.getElementById('full-name').value.trim();
+  const dob     = document.getElementById('dob').value;
+  const address = document.getElementById('address').value.trim();
+  let ok = true;
+  if (!name)    { setErr('name',true);    markInvalid('full-name',true);  ok=false; } else { setErr('name',false);    markInvalid('full-name',false); }
+  if (!dob)     { setErr('dob',true);     markInvalid('dob',true);        ok=false; } else { setErr('dob',false);     markInvalid('dob',false); }
+  if (!address) { setErr('address',true); markInvalid('address',true);    ok=false; } else { setErr('address',false); markInvalid('address',false); }
+  if (ok) showSection(2);
+}
+
+// ── Step 2 ────────────────────────────────────────────
+
+function goStep3() {
+  const phone   = document.getElementById('phone').value.trim();
+  const email   = document.getElementById('email').value.trim();
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  let ok = true;
+  if (!phone)              { setErr('phone',true);  markInvalid('phone',true);  ok=false; } else { setErr('phone',false);  markInvalid('phone',false); }
+  if (!emailRe.test(email)){ setErr('email',true);  markInvalid('email',true);  ok=false; } else { setErr('email',false);  markInvalid('email',false); }
+  if (ok) {
+    document.getElementById('show-email').textContent = email;
+    document.getElementById('verify-status').textContent = '';
+    document.getElementById('verify-status').className = 'verify-status';
+    document.getElementById('verify-code-input').value = '';
+    document.getElementById('btn-verify').disabled = true;
+    document.getElementById('btn-send-code').disabled = false;
+    showSection(3);
+  }
+}
+
+// ── Email Verification ────────────────────────────────
+
+function sendVerificationCode() {
+  generatedCode = String(Math.floor(100000 + Math.random() * 900000));
+  const email = document.getElementById('email').value.trim();
+  const name  = document.getElementById('full-name').value.trim();
+
+  document.getElementById('btn-send-code').disabled = true;
+  setVerifyStatus("Sending…", "");
+
+  emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+    to_email: email,
+    name:     name,
+    code:     generatedCode
+  }).then(() => {
+    setVerifyStatus("✓ Code sent to your email", "ok");
+    document.getElementById('btn-verify').disabled = false;
+    setTimeout(() => { document.getElementById('btn-send-code').disabled = false; }, 30000);
+  }).catch(err => {
+    setVerifyStatus("Failed to send. Check your EmailJS config.", "err");
+    document.getElementById('btn-send-code').disabled = false;
+    console.error(err);
+  });
+}
+
+function checkCode() {
+  const entered = document.getElementById('verify-code-input').value.trim();
+  if (entered === generatedCode) {
+    setVerifyStatus("✓ Email verified successfully!", "ok");
+    document.getElementById('btn-verify').textContent = "Continue →";
+    document.getElementById('btn-verify').onclick = () => showSection(4);
+  } else {
+    setVerifyStatus("✗ Incorrect code. Please try again.", "err");
+    document.getElementById('verify-code-input').classList.add('invalid');
+  }
+}
+
+function setVerifyStatus(msg, cls) {
+  const el = document.getElementById('verify-status');
+  el.textContent = msg;
+  el.className = 'verify-status' + (cls ? ' ' + cls : '');
+}
+
+// ── File Upload ───────────────────────────────────────
+
+function handleFileChange(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { showToast("File too large. Max 5MB."); return; }
+  document.getElementById('file-name').textContent = file.name;
+  document.getElementById('file-preview').style.display = 'block';
+  setErr('file', false);
+}
+
+// ── Upload to Cloudinary ──────────────────────────────
+
+function uploadToCloudinary(file) {
+  return new Promise((resolve, reject) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+
+    const progressWrap  = document.getElementById('upload-progress');
+    const progressFill  = document.getElementById('progress-fill');
+    const progressLabel = document.getElementById('progress-label');
+    progressWrap.style.display = 'block';
+    progressFill.style.width = '0%';
+
+    const xhr = new XMLHttpRequest();
+
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) {
+        const pct = Math.round((e.loaded / e.total) * 100);
+        progressFill.style.width = pct + '%';
+        progressLabel.textContent = 'Uploading… ' + pct + '%';
+      }
+    };
+
+    xhr.onload = () => {
+      progressWrap.style.display = 'none';
+      if (xhr.status === 200) {
+        const data = JSON.parse(xhr.responseText);
+        resolve(data.secure_url);
+      } else {
+        reject(new Error("Upload failed: " + xhr.responseText));
+      }
+    };
+
+    xhr.onerror = () => {
+      progressWrap.style.display = 'none';
+      reject(new Error("Network error during upload"));
+    };
+
+    xhr.open('POST', `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`);
+    xhr.send(formData);
+  });
+}
+
+// ── Submit ────────────────────────────────────────────
+
+async function submitForm() {
+  const file = document.getElementById('cert-file').files[0];
+  if (!file) { setErr('file', true); return; }
+  setErr('file', false);
+
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = true;
+
+  // Step 1: Upload file to Cloudinary
+  let certUrl = "";
+  try {
+    btn.innerHTML = '<span class="spinner"></span> Uploading certificate…';
+    certUrl = await uploadToCloudinary(file);
+  } catch (err) {
+    console.error(err);
+    btn.disabled = false;
+    btn.innerHTML = 'Submit Registration';
+    showToast("❌ File upload failed. Check your Cloudinary config.");
+    return;
+  }
+
+  // Step 2: Save everything to Google Sheets
+  btn.innerHTML = '<span class="spinner"></span> Saving your details…';
+  const payload = {
+    fullName:    document.getElementById('full-name').value.trim(),
+    dob:         document.getElementById('dob').value,
+    address:     document.getElementById('address').value.trim(),
+    phone:       document.getElementById('phone').value.trim(),
+    email:       document.getElementById('email').value.trim(),
+    certUrl:     certUrl,
+    submittedAt: new Date().toLocaleString()
+  };
+
+  try {
+    await fetch(GOOGLE_SHEET_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch (err) {
+    console.error(err);
+  }
+
+  showSuccess();
+}
+
+// ── Success Screen ────────────────────────────────────
+
+function showSuccess() {
+  document.querySelector('.steps').style.display = 'none';
+  document.querySelectorAll('.form-section').forEach(s => s.style.display = 'none');
+  document.querySelector('.logo-line').style.display = 'none';
+  document.querySelector('h1').style.display = 'none';
+  document.querySelector('.subtitle').style.display = 'none';
+  document.getElementById('success-screen').style.display = 'block';
+}
+
+// ── Toast ─────────────────────────────────────────────
+
+function showToast(msg, dur = 4000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), dur);
+}
+</script>
+
+<!-- Code injected by live-server -->
+<script>
+	// <![CDATA[  <-- For SVG support
+	if ('WebSocket' in window) {
+		(function () {
+			function refreshCSS() {
+				var sheets = [].slice.call(document.getElementsByTagName("link"));
+				var head = document.getElementsByTagName("head")[0];
+				for (var i = 0; i < sheets.length; ++i) {
+					var elem = sheets[i];
+					var parent = elem.parentElement || head;
+					parent.removeChild(elem);
+					var rel = elem.rel;
+					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
+						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
+						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
+					}
+					parent.appendChild(elem);
+				}
+			}
+			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
+			var address = protocol + window.location.host + window.location.pathname + '/ws';
+			var socket = new WebSocket(address);
+			socket.onmessage = function (msg) {
+				if (msg.data == 'reload') window.location.reload();
+				else if (msg.data == 'refreshcss') refreshCSS();
+			};
+			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
+				console.log('Live reload enabled.');
+				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
+			}
+		})();
+	}
+	else {
+		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
+	}
+	// ]]>
+</script>
+</body>
+</html>
